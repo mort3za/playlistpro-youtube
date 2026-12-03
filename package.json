@@ -7,7 +7,7 @@
   "author": "Morteza Ziyaeimehr <morteza.zym@gmail.com>",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/mort3za/yt-list-pro.git"
+    "url": "git+https://github.com/mort3za/playlistpro-youtube.git"
   },
   "scripts": {
     "dev": "vite",

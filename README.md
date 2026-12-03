@@ -18,7 +18,7 @@ Dates come from the "3 years ago" text of YouTube, so the date sort is approxima
 
 ## Install from a zip (manual)
 
-1. Download the zip file (`playlistpro-***.zip`) from the [latest release](https://github.com/mort3za/yt-list-pro/releases/latest).
+1. Download the zip file (`playlistpro-***.zip`) from the [latest release](https://github.com/mort3za/playlistpro-youtube/releases/latest).
 2. Unzip it into a folder that you keep (Chrome loads the extension from this folder).
 3. Open `chrome://extensions` and turn on **Developer mode** (top right).
 4. Click **Load unpacked** and select the unzipped folder.

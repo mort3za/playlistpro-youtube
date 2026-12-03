@@ -40,4 +40,4 @@ PlaylistPro sends nothing else to YouTube or to anyone else.
 
 ## Contact
 
-Questions or problems: open an issue at https://github.com/mort3za/yt-list-pro/issues.
+Questions or problems: open an issue at https://github.com/mort3za/playlistpro-youtube/issues.

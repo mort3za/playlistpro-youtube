@@ -4,7 +4,7 @@ import { t, type Key } from '@/shared/i18n'
 import Icon from '@/shared/SvgIcon.vue'
 import type { IconName } from '@/shared/icons'
 
-const repo = 'https://github.com/mort3za/yt-list-pro'
+const repo = 'https://github.com/mort3za/playlistpro-youtube'
 
 const helps: { label: Key; icon: IconName }[] = [
   { label: 'donate.features', icon: 'sparkles' },
