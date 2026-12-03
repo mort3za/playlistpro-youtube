@@ -17,6 +17,10 @@ const bump = process.argv[2] ?? ''
 if (!BUMPS.includes(bump)) fail('Usage: bun run release patch|minor|major')
 
 if ((await $`git branch --show-current`.text()).trim() !== 'main') fail('Switch to main first.')
+// The tag push starts the release, so there must be a remote to push to.
+if ((await $`git remote get-url origin`.quiet().nothrow()).exitCode !== 0) {
+  fail('No "origin" remote. Add it first: git remote add origin <url>')
+}
 
 const dirty = async () => (await $`git status --porcelain`.text()).trim()
 if (await dirty()) {
@@ -27,7 +31,11 @@ if (await dirty()) {
   await $`claude -p /my-commit-general --allowedTools Agent ${'Bash(git *)'}`
   if (await dirty()) fail('Some changes are still not committed. Commit or stash them first.')
 }
-await $`git pull --ff-only`
+// Before the first push, main has no upstream yet: there is nothing to pull.
+const upstream = await $`git rev-parse --abbrev-ref --symbolic-full-name ${'@{u}'}`
+  .quiet()
+  .nothrow()
+if (upstream.exitCode === 0) await $`git pull --ff-only`
 
 // Stop before anything is pushed, because a failed check in CI leaves a tag with no release.
 await $`bun run typecheck`
@@ -67,8 +75,9 @@ await Bun.write(notesFile, notes + '\n')
 await $`git commit -m ${`Release ${tag}`} package.json`
 // verbatim: the default cleanup removes lines that start with "#", which are Markdown headings here.
 await $`git tag -a ${tag} -F ${notesFile} --cleanup=verbatim`
-await $`git push --atomic origin main ${tag}`
+// -u: the first push sets origin/main as the upstream of main.
+await $`git push --atomic -u origin main ${tag}`
 
 console.log(`\nPushed ${tag}. GitHub Actions now builds the zip and crx and makes the release:`)
-console.log('https://github.com/mort3za/yt-list-pro/actions')
+console.log('https://github.com/mort3za/playlistpro-youtube/actions')
 console.log(`Then upload playlistpro-${tag}.crx from the release to the Chrome Web Store.`)
