@@ -1,0 +1,106 @@
+@import 'tailwindcss';
+
+/* Theme tokens. Each color has a light and a dark value (`light-dark()`): the page picks one
+   with `color-scheme`. Extension pages follow the system theme. Our UI on YouTube follows the
+   YouTube theme: the host element gets data-theme="dark" or "light".
+   The neutral scale turns around in the light theme (neutral-300 is a light gray in dark and a
+   dark gray in light), so the same classes stay readable in both. */
+@theme {
+  /* Text and lines. `white` only on solid colors (the accent). */
+  --color-fg: light-dark(oklch(14.5% 0 0), #ffffff);
+  --color-surface: light-dark(#f7f8f9, #1e1f22);
+  --color-surface-deep: light-dark(#eceef1, #111111);
+  --color-panel: light-dark(#ffffff, #2b2d31);
+  --color-accent: #cc3333; /* Persian red */
+
+  --color-neutral-100: light-dark(oklch(20.5% 0 0), oklch(97% 0 0));
+  --color-neutral-200: light-dark(oklch(26.9% 0 0), oklch(92.2% 0 0));
+  --color-neutral-300: light-dark(oklch(37.1% 0 0), oklch(87% 0 0));
+  --color-neutral-400: light-dark(oklch(43.9% 0 0), oklch(70.8% 0 0));
+  --color-neutral-500: light-dark(oklch(55.6% 0 0), oklch(55.6% 0 0));
+  --color-neutral-600: light-dark(oklch(70.8% 0 0), oklch(43.9% 0 0));
+
+  /* Roboto is the YouTube font. Extension pages use the system font. */
+  --font-sans: 'Roboto', ui-sans-serif, system-ui, sans-serif;
+}
+
+:root,
+:host {
+  color-scheme: light dark;
+}
+:host([data-theme='dark']) {
+  color-scheme: dark;
+}
+:host([data-theme='light']) {
+  color-scheme: light;
+}
+
+/* Chrome gives extension pages `font-size: 75%` on the body: use the normal 16px. */
+body {
+  font-size: 1rem;
+}
+
+/* Typed text takes the direction of its first letter, so Persian or Arabic runs right-to-left.
+   The box (padding, icons) does not change. */
+input,
+textarea {
+  unicode-bidi: plaintext;
+}
+
+/* Dropdowns: own chevron instead of the browser one. Not in a layer, so the end padding
+   wins over `px-*` utilities and the text never runs under the chevron. */
+select {
+  appearance: none;
+  cursor: pointer;
+  padding-inline-end: 2rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a3a3a3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.6rem center;
+  background-size: 1rem;
+}
+select:dir(rtl) {
+  background-position: left 0.6rem center;
+}
+/* The open list of a dropdown uses the system colors, not our tokens. */
+option {
+  background-color: var(--color-panel);
+  color: var(--color-fg);
+}
+
+kbd,
+.font-mono {
+  unicode-bidi: isolate;
+  direction: ltr;
+}
+
+/* Checkboxes: own box and check mark instead of the browser ones. Hover changes only the
+   unchecked box, so it never overrides the checked style. */
+input[type='checkbox'] {
+  appearance: none;
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  border: 1.5px solid color-mix(in srgb, var(--color-fg) 30%, transparent);
+  border-radius: 0.25rem;
+  background: transparent center / 0.75rem no-repeat;
+  cursor: pointer;
+  transition:
+    background-color 120ms,
+    border-color 120ms;
+}
+input[type='checkbox']:hover:not(:checked, :disabled) {
+  border-color: color-mix(in srgb, var(--color-fg) 55%, transparent);
+}
+input[type='checkbox']:checked {
+  border-color: var(--color-accent);
+  background-color: var(--color-accent);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5l10 -10'/%3E%3C/svg%3E");
+}
+input[type='checkbox']:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+input[type='checkbox']:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
