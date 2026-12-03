@@ -1,0 +1,37 @@
+# dependencies (bun install)
+node_modules
+
+# output
+out
+dist
+*.tgz
+playlistpro-*.zip
+playlistpro-*.crx
+crx-key.pem
+
+# code coverage
+coverage
+*.lcov
+
+# logs
+logs
+_.log
+
+# dotenv environment variable files
+.env
+.env.*.local
+.env.local
+
+# caches
+.eslintcache
+.cache
+*.tsbuildinfo
+
+# IntelliJ based IDEs
+.idea
+
+# Finder (MacOS) folder config
+.DS_Store
+
+*.crx
+*~
