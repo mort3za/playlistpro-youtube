@@ -1,0 +1,281 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;800&display=block"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      html,
+      body {
+        background: #0e0e10;
+      }
+      body {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: #fff;
+        -webkit-font-smoothing: antialiased;
+      }
+      .canvas {
+        position: relative;
+        overflow: hidden;
+        background:
+          radial-gradient(900px 520px at 100% 0%, rgba(204, 51, 51, 0.3), transparent 70%),
+          radial-gradient(700px 500px at 0% 100%, rgba(204, 51, 51, 0.14), transparent 70%), #121214;
+      }
+      .canvas::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+        background-size: 22px 22px;
+        mask-image: linear-gradient(to bottom, #000, transparent 45%);
+      }
+      .hl {
+        color: #f2675a;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+      }
+      .frame {
+        position: absolute;
+        border-radius: 14px;
+        overflow: hidden;
+        background: #000;
+        box-shadow:
+          0 0 0 1px rgba(255, 255, 255, 0.1),
+          0 30px 80px rgba(0, 0, 0, 0.6),
+          0 0 120px rgba(204, 51, 51, 0.12);
+      }
+      .frame img {
+        display: block;
+        width: 100%;
+      }
+
+      /* Screenshots 1280×800 */
+      .shot {
+        width: 1280px;
+        height: 800px;
+      }
+      .shot h1 {
+        position: absolute;
+        left: 140px;
+        top: 44px;
+        font-size: 44px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.1;
+      }
+      .shot p {
+        position: absolute;
+        left: 140px;
+        top: 104px;
+        font-size: 20px;
+        font-weight: 500;
+        color: rgba(255, 255, 255, 0.62);
+      }
+      .shot .brand {
+        position: absolute;
+        right: 140px;
+        top: 52px;
+        font-size: 22px;
+      }
+      .shot .brand img {
+        width: 36px;
+        height: 36px;
+      }
+      .shot .frame {
+        left: 140px;
+        top: 158px;
+        width: 1000px;
+      }
+      /* The toolbar popup, over a screenshot, like it opens from the toolbar button. */
+      .shot .popup {
+        left: 790px;
+        top: 140px;
+        width: 340px;
+        border-radius: 12px;
+        box-shadow:
+          0 0 0 1px rgba(255, 255, 255, 0.16),
+          0 24px 60px rgba(0, 0, 0, 0.7);
+      }
+
+      /* The PlaylistPro list, cut from the raw 2560×1580 YouTube screenshot and zoomed. */
+      .shot .zoom {
+        left: 760px;
+        top: 176px;
+        width: 434px;
+        height: 578px;
+        border-radius: 12px;
+        background-repeat: no-repeat;
+        background-size: 1587px auto;
+        background-position: -1116px -79px;
+        box-shadow:
+          0 0 0 1px rgba(255, 255, 255, 0.16),
+          0 24px 60px rgba(0, 0, 0, 0.7);
+      }
+
+      /* Small promo 440×280 */
+      .small {
+        width: 440px;
+        height: 280px;
+        padding: 36px;
+      }
+      .small .brand {
+        font-size: 34px;
+        gap: 16px;
+      }
+      .small .brand img {
+        width: 64px;
+        height: 64px;
+      }
+      .small h2 {
+        margin-top: 26px;
+        font-size: 22px;
+        font-weight: 800;
+        line-height: 1.25;
+        letter-spacing: -0.01em;
+      }
+      .chips {
+        display: flex;
+        gap: 8px;
+        margin-top: 18px;
+      }
+      .chip {
+        font-size: 13px;
+        font-weight: 600;
+        padding: 6px 11px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.09);
+        color: rgba(255, 255, 255, 0.85);
+      }
+
+      /* Marquee 1400×560 */
+      .marquee {
+        width: 1400px;
+        height: 560px;
+      }
+      .marquee .text {
+        position: absolute;
+        left: 80px;
+        top: 96px;
+        width: 520px;
+      }
+      .marquee .brand {
+        font-size: 40px;
+        gap: 16px;
+      }
+      .marquee .brand img {
+        width: 60px;
+        height: 60px;
+      }
+      .marquee h2 {
+        margin-top: 40px;
+        font-size: 40px;
+        font-weight: 800;
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+      }
+      .marquee ul {
+        margin-top: 28px;
+        padding: 0;
+        list-style: none;
+      }
+      .marquee li {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-size: 21px;
+        font-weight: 500;
+        color: rgba(255, 255, 255, 0.8);
+        margin-top: 12px;
+      }
+      .marquee li::before {
+        content: '';
+        width: 9px;
+        height: 9px;
+        border-radius: 3px;
+        background: #cc3333;
+      }
+      /* The right part of the YouTube screenshot: the end of the player and the list. */
+      .marquee .frame {
+        left: 640px;
+        top: 64px;
+        width: 820px;
+        height: 560px;
+        background-repeat: no-repeat;
+        background-size: 1331px auto;
+        background-position: -540px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      const icon = '../../public/icons/icon.svg'
+      const brand = `<div class="brand"><img src="${icon}">PlaylistPro</div>`
+      // Heading, caption, raw screenshot, and on top: the popup screenshot, or 'zoom' (the list).
+      const shots = {
+        1: [
+          'A better <span class="hl">YouTube playlist</span>',
+          'Search, sort and filter the playlist next to the video.',
+          'yt-list.png',
+        ],
+        2: [
+          'Sort by <span class="hl">date or length</span>',
+          'Oldest, newest, longest or shortest first. Each playlist keeps its sort.',
+          'yt-sort.png',
+          'zoom',
+        ],
+        3: [
+          'Mark videos as <span class="hl">watched</span>',
+          'By hand or automatically. Hide watched videos to see what is left.',
+          'yt-watched.png',
+          'zoom',
+        ],
+        4: [
+          'Save playlists and <span class="hl">continue</span>',
+          'The toolbar button opens the last video at the time where you stopped.',
+          'yt-list.png',
+          'popup.png',
+        ],
+        5: [
+          'Make it <span class="hl">yours</span>',
+          'Play in your order, auto-mark at 90%, backup and restore.',
+          'settings.png',
+        ],
+      }
+      const extra = (top, img) =>
+        top === 'zoom'
+          ? `<div class="frame zoom" style="background-image:url(shots/${img})"></div>`
+          : top
+            ? `<div class="frame popup"><img src="shots/${top}"></div>`
+            : ''
+      const k = location.hash.slice(1)
+      const root = document.getElementById('root')
+      if (shots[k]) {
+        const [h, p, img, popup] = shots[k]
+        root.innerHTML = `<div class="canvas shot"><h1>${h}</h1><p>${p}</p>${brand}<div class="frame"><img src="shots/${img}"></div>${extra(popup, img)}</div>`
+      } else if (k === 'small') {
+        root.innerHTML = `<div class="canvas small">${brand}
+      <h2>A better playlist<br>for YouTube</h2>
+      <div class="chips"><span class="chip">Search</span><span class="chip">Sort</span><span class="chip">Watched</span><span class="chip">Continue</span></div></div>`
+      } else if (k === 'marquee') {
+        root.innerHTML = `<div class="canvas marquee"><div class="text">${brand}
+      <h2>A better playlist for YouTube</h2>
+      <ul><li>Search and sort by date or length</li><li>Mark and hide watched videos</li><li>Free and open source, no account</li></ul></div>
+      <div class="frame" style="background-image:url(shots/yt-list.png)"></div></div>`
+      }
+    </script>
+  </body>
+</html>
