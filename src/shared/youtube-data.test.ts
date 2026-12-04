@@ -132,6 +132,7 @@ describe('parseBrowse', () => {
         index: 1,
         title: 'Learn Python',
         channel: 'Bro Code',
+        views: '304K',
         seconds: 616,
         published: NOW - 2 * YEAR,
         playable: true,
@@ -141,6 +142,7 @@ describe('parseBrowse', () => {
         index: 2,
         title: '[Private video]',
         channel: 'Bro Code',
+        views: '304K',
         seconds: null,
         published: null,
         playable: false,
@@ -161,6 +163,18 @@ describe('parseBrowse', () => {
     const page = parseBrowse(json, 100, NOW)
     expect(page.items.map((i) => [i.videoId, i.index, i.seconds])).toEqual([['c3', 101, 3600]])
     expect(page.token).toBeNull()
+  })
+
+  test('no channel row: the view count is not the channel', () => {
+    // A playlist of one channel has only the row "221K · 17y ago".
+    const item = lockup('d4', 1, 'Lektion 57 A', '10:36', '17 years ago')
+    item.lockupViewModel.metadata.lockupMetadataViewModel.metadata.contentMetadataViewModel.metadataRows.shift()
+    const page = parseBrowse({ contents: [item] }, 0, NOW)
+    expect(page.items[0]).toMatchObject({
+      channel: '',
+      views: '304K',
+      published: NOW - 17 * YEAR,
+    })
   })
 
   test('old layout', () => {
@@ -195,6 +209,7 @@ describe('parseBrowse', () => {
       videoId: 'x1',
       index: 7,
       channel: 'Someone',
+      views: '1.2M',
       seconds: 125,
     })
     expect(page.items[0]!.published).toBeCloseTo(NOW - 3 * 30.44 * 86400e3)
@@ -227,6 +242,7 @@ test('parsePanel', () => {
       index: 1,
       title: '1. Introduction',
       channel: 'MIT OpenCourseWare',
+      views: '',
       seconds: 4796,
       published: null,
       playable: true,

@@ -52,6 +52,9 @@ function text(v: Json): string {
   return ''
 }
 
+/** The number of "1.2M views • 3 months ago": "1.2M". null: no view count in the text. */
+const viewCount = (t: string) => /(\d\S*)\s+views?\b/i.exec(t)?.[1] ?? null
+
 const UNPLAYABLE = /^\[(private|deleted) video\]$/i
 
 function fromLockup(v: Obj, now: number, fallbackIndex: number): PlaylistItem | null {
@@ -71,6 +74,7 @@ function fromLockup(v: Obj, now: number, fallbackIndex: number): PlaylistItem | 
   const index = at(watch, 'index')
 
   let channel = ''
+  let views = ''
   let published: number | null = null
   const rows = at(meta, 'metadata', 'contentMetadataViewModel', 'metadataRows')
   if (Array.isArray(rows)) {
@@ -79,7 +83,13 @@ function fromLockup(v: Obj, now: number, fallbackIndex: number): PlaylistItem | 
       if (!Array.isArray(parts)) continue
       for (const part of parts) {
         const content = text(at(part, 'text'))
-        const age = parseAge(str(at(part, 'accessibilityLabel'))) ?? parseAge(content)
+        const label = str(at(part, 'accessibilityLabel'))
+        // "221K" ("221 thousand views"): not the channel. Playlists of one channel have no channel row.
+        if (/\bviews?$/i.test(label) || /\bviews?$/i.test(content)) {
+          views ||= viewCount(content) ?? content
+          continue
+        }
+        const age = parseAge(label) ?? parseAge(content)
         if (age !== null) published ??= now - age
         else if (!channel && content && row === rows[0]) channel = content
       }
@@ -96,6 +106,7 @@ function fromLockup(v: Obj, now: number, fallbackIndex: number): PlaylistItem | 
     index: typeof index === 'number' ? index + 1 : fallbackIndex,
     title,
     channel,
+    views,
     seconds,
     published,
     playable: !UNPLAYABLE.test(title),
@@ -113,6 +124,7 @@ function fromPlaylistVideo(v: Obj, now: number, fallbackIndex: number): Playlist
     index: index > 0 ? index : fallbackIndex,
     title,
     channel: text(v.shortBylineText),
+    views: viewCount(text(v.videoInfo)) ?? '',
     seconds: seconds > 0 ? seconds : parseDuration(text(v.lengthText)),
     published: ((age) => (age === null ? null : now - age))(parseAge(text(v.videoInfo))),
     playable: v.isPlayable !== false && !UNPLAYABLE.test(title),
@@ -129,6 +141,7 @@ function fromPanelVideo(v: Obj, fallbackIndex: number): PlaylistItem | null {
     index: typeof index === 'number' ? index + 1 : fallbackIndex,
     title,
     channel: text(v.shortBylineText),
+    views: '',
     seconds: parseDuration(text(v.lengthText)),
     published: null,
     playable: v.unplayableText === undefined && !UNPLAYABLE.test(title),

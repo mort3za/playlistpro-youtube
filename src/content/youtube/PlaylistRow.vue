@@ -19,6 +19,7 @@ const duration = computed(() => (props.item.seconds ? formatDuration(props.item.
 const meta = computed(() =>
   [
     props.item.channel,
+    props.item.views,
     props.item.published ? formatAge(props.item.published) : '',
     props.thumbnails ? '' : duration.value,
   ]

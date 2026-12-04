@@ -17,6 +17,7 @@ const item = (index: number, over: Partial<PlaylistItem> = {}): PlaylistItem => 
   index,
   title: `Video ${index}`,
   channel: 'Channel',
+  views: '',
   seconds: 60 * index,
   published: index * DAY,
   playable: true,
@@ -71,6 +72,17 @@ describe('sortItems', () => {
     expect(order('newest')).toEqual([4, 1, 3, 2]))
   test('longest', () => expect(order('longest')).toEqual([3, 4, 1, 2]))
   test('shortest', () => expect(order('shortest')).toEqual([1, 4, 3, 2]))
+  test('playlist from new to old: same date in reverse playlist order for oldest', () => {
+    // "17 years ago" for many videos: the playlist order tells their real order.
+    const list = [
+      item(1, { published: 3 * DAY }),
+      item(2, { published: 2 * DAY }),
+      item(3, { published: 1 * DAY }),
+      item(4, { published: 1 * DAY }),
+    ]
+    expect(sortItems(list, 'oldest').map((i) => i.index)).toEqual([4, 3, 2, 1])
+    expect(sortItems(list, 'newest').map((i) => i.index)).toEqual([1, 2, 3, 4])
+  })
   test('does not change the input', () => {
     sortItems(items, 'newest')
     expect(items.map((i) => i.index)).toEqual([1, 2, 3, 4])
@@ -125,4 +137,15 @@ test('watchUrl', () => {
   expect(watchUrl('PL1', 'abc', 3, 75.6)).toBe(
     'https://www.youtube.com/watch?v=abc&list=PL1&index=3&t=75s',
   )
+})
+
+test('searchItems: full word first, then word start, then part of a word', () => {
+  const items = [
+    item(1, { title: 'Lektion 21' }),
+    item(2, { title: 'Lektion 12' }),
+    item(3, { title: 'Lektion 1 B' }),
+    item(4, { title: 'Lektion 57 A' }),
+    item(5, { title: 'Lektion 1 A' }),
+  ]
+  expect(searchItems(items, 'lektion 1').map((i) => i.index)).toEqual([3, 5, 2, 1])
 })

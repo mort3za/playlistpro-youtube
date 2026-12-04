@@ -61,19 +61,35 @@ export function normalize(text: string): string {
   return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 }
 
+const byIndex = (a: PlaylistItem, b: PlaylistItem) => a.index - b.index
+
+/** true: the playlist goes from new to old videos, by the dates that it has. */
+function newestFirst(items: PlaylistItem[]): boolean {
+  const dated = items.filter((i) => i.published !== null).sort(byIndex)
+  let older = 0
+  let newer = 0
+  for (let k = 1; k < dated.length; k++) {
+    const d = dated[k]!.published! - dated[k - 1]!.published!
+    if (d < 0) older++
+    else if (d > 0) newer++
+  }
+  return older > newer
+}
+
 /**
  * The items in the order of `sort`. Items with no date or no length go last. Same date: the
- * playlist order (reversed for "newest"), because many playlists are in upload order.
+ * playlist order, in the direction of its dates, because many playlists are in upload order and
+ * the dates are approximate ("17 years ago").
  */
 export function sortItems(items: PlaylistItem[], sort: Sort): PlaylistItem[] {
-  const byIndex = (a: PlaylistItem, b: PlaylistItem) => a.index - b.index
+  const flip = (sort === 'oldest' || sort === 'newest') && newestFirst(items)
   const by = (key: (i: PlaylistItem) => number | null, desc: boolean) => {
     return (a: PlaylistItem, b: PlaylistItem) => {
       const x = key(a)
       const y = key(b)
       if (x === null || y === null) return x === y ? byIndex(a, b) : x === null ? 1 : -1
       if (x !== y) return desc ? y - x : x - y
-      return desc ? -byIndex(a, b) : byIndex(a, b)
+      return desc !== flip ? -byIndex(a, b) : byIndex(a, b)
     }
   }
   const list = [...items]
@@ -91,14 +107,26 @@ export function sortItems(items: PlaylistItem[], sort: Sort): PlaylistItem[] {
   }
 }
 
-/** Items whose title or channel has all words of `query`. */
+/**
+ * Items whose title or channel has all words of `query`. Best matches first: a full word ("1" in
+ * "Lektion 1"), then the start of a word ("Lektion 12"), then a part of a word ("Lektion 21").
+ * Same match: the order of `items`.
+ */
 export function searchItems(items: PlaylistItem[], query: string): PlaylistItem[] {
   const words = normalize(query).split(/\s+/).filter(Boolean)
   if (!words.length) return items
-  return items.filter((i) => {
-    const text = normalize(`${i.title} ${i.channel}`)
-    return words.every((w) => text.includes(w))
-  })
+  const found: { item: PlaylistItem; rank: number }[] = []
+  for (const item of items) {
+    const text = normalize(`${item.title} ${item.channel}`)
+    if (!words.every((w) => text.includes(w))) continue
+    const tokens = text.split(/[^\p{L}\p{N}]+/u)
+    const rank = words.reduce(
+      (sum, w) => sum + (tokens.includes(w) ? 0 : tokens.some((t) => t.startsWith(w)) ? 1 : 2),
+      0,
+    )
+    found.push({ item, rank })
+  }
+  return found.sort((a, b) => a.rank - b.rank).map((f) => f.item)
 }
 
 /** Same playlist item: the index tells two copies of one video apart. */

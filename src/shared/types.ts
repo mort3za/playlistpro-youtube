@@ -38,6 +38,8 @@ export interface PlaylistItem {
   index: number
   title: string
   channel: string
+  /** View count as YouTube shows it: "221K". '': not known. */
+  views: string
   /** Length in seconds. null: not known (live, upcoming, private). */
   seconds: number | null
   /** Approximate upload time (ms), from "3 years ago". null: not known. */
